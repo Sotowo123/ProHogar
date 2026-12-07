@@ -1,0 +1,77 @@
+.ph-persona,.ph-portada,#ph-foto{display:flex;align-items:center;gap:14px;overflow-wrap:anywhere;min-width:0}
+.ph-avatar{display:inline-grid;place-items:center;flex:none;position:relative;overflow:hidden;width:52px;height:52px;border-radius:50%;background:#e2f4ea;color:#15593f;font-weight:750;font-size:17px;border:3px solid white;box-shadow:0 0 0 1px #a6cfba}
+.ph-avatar.ph-grande{width:96px;height:96px;font-size:29px}
+.ph-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;background:white}
+#ph-foto{padding-bottom:16px;border-bottom:1px solid #d6e6df;margin-bottom:20px}
+#ph-foto p{font-size:14px;margin:6px 0;color:#42596a}
+#ph-foto button{margin:4px 6px 0 0}
+.ph-portada small{font-weight:800;color:#13743e;letter-spacing:.11em}
+.ph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ph-servicio,.ph-opinion{padding:16px;border:1px solid #d7e6df;border-radius:16px;background:#fff;overflow-wrap:anywhere;min-width:0}
+.ph-servicio{display:flex;flex-direction:column;background:linear-gradient(150deg,#f1f9f5,white)}
+.ph-servicio h3{color:#0b4d77;font-size:18px;margin:0 0 12px}
+.ph-servicio p{margin:0 0 16px;font-size:14px}
+.ph-servicio .boton{margin-top:auto}
+:is(#ph-perfil-publico,#ph-foto,#lista-profesionales,#lista-registros,#form-solicitud) .boton{
+ border-radius:12px;min-height:44px;padding:10px 15px;font-weight:700;line-height:1.35;box-shadow:0 2px 5px #0b4d7712}
+:is(#ph-perfil-publico,#lista-profesionales) .boton:hover{box-shadow:0 4px 12px #0b4d7730}
+#ph-perfil-publico>div>button:first-child,#lista-profesionales .secundario,.ph-opiniones nav .boton{
+ color:#0b4d77;background:#edf5fa;border:1px solid #bfd6e5}
+:is(#ph-perfil-publico,#ph-foto,#lista-profesionales,#lista-registros) :focus-visible{outline:3px solid #207cb7;outline-offset:3px}
+.ph-acciones{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:auto}
+.ph-acciones button{flex:1 1 auto}
+:is(.tarjeta-profesional,.tarjeta-registro) details{width:100%;margin:12px 0 0}
+:is(.tarjeta-profesional,.tarjeta-registro) summary{cursor:pointer;padding:11px 14px;background:#edf5fa;color:#0b4d77;border-radius:12px;font-weight:700}
+.tarjeta-profesional details>.boton{width:100%;margin-top:12px}
+.tarjeta-registro :is(textarea,select){padding:10px;border:1px solid #aec6bf;border-radius:10px}
+.ph-titulo-resenas{display:flex;align-items:center;gap:8px;color:#0b4d77;margin:30px 0 12px}
+.ph-opiniones{display:grid;gap:10px;margin-top:12px}
+.ph-opiniones>strong{background:#0b4d77;color:white;border-radius:14px;padding:14px 18px}
+.ph-opiniones>p{margin:0;color:#496474;font-size:14px}
+.ph-opinion{box-shadow:0 3px 12px #0b4d770a;font-size:15px;white-space:pre-wrap}
+.ph-opinion span{font-weight:650;color:#0b4d77}
+@media(min-width:781px){
+ #ph-perfil-publico .ph-opiniones{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ph-opiniones>:not(article){grid-column:1/-1}
+}
+@media(max-width:850px){
+ .ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .ph-grid{grid-template-columns:1fr}
+ .ph-avatar.ph-grande{width:68px;height:68px;font-size:21px}
+ #ph-foto{flex-wrap:wrap}
+ .ph-titulo-resenas{font-size:20px}
+}
+.ph-portada{padding:20px 0;border-bottom:1px solid #d6e6df}
+#ph-retrato{margin-bottom:16px}
+.ph-estrellas{display:inline-flex;gap:2px;vertical-align:middle;margin-right:8px}
+.ph-estrellas svg{display:block;flex:none}
+.ph-opiniones>strong .ph-estrellas path{stroke:#ffda75}
+.ph-opinion>strong{display:inline-flex;align-items:center;color:#644609}
+
+#inicio .tarjeta-navegacion:has(a[data-vista="servicios"]) .icono-tarjeta {font-size:0;flex-shrink:0;background:#eaf5ed url("servicios.svg") center/24px 24px no-repeat}
+
+#inicio .tarjeta-navegacion:has(a[data-vista="materiales"]) .icono-tarjeta {font-size:0;flex-shrink:0;background:#eaf5ed url("materiales.svg") center/24px 24px no-repeat}
+
+#inicio .tarjeta-navegacion:has(#enlace-perfil-inicio) .icono-tarjeta {font-size:0;flex-shrink:0;background:#eaf5ed url("cuenta.svg") center/24px 24px no-repeat}
+
+#inicio .tarjeta-navegacion:has(a[data-vista="registros"]) .icono-tarjeta {font-size:0;flex-shrink:0;background:#eaf5ed url("registros.svg") center/24px 24px no-repeat}
+
+.ph-filtros,.ph-fechas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.ph-filtros,#ph-mi-agenda{background:#f4f8fa;border:1px solid #dce7eb;border-radius:16px;padding:16px}
+:is(.ph-filtros,.ph-ficha,#ph-mi-agenda) label{font-size:14px;color:#0b4d77;font-weight:650;min-width:0;width:100%}
+:is(.ph-filtros,.ph-ficha,#ph-mi-agenda) select{display:block;width:100%;min-width:0;margin-top:5px;background:white;color:#19384b;border:1px solid #aec6bf;border-radius:10px;padding:10px;min-height:44px}
+.ph-ficha{gap:12px;min-width:0}
+.ph-ficha>p,.ph-ficha details{margin:0}
+.ph-agenda{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:6px 0}
+.ph-agenda strong{display:inline-block;border-radius:20px;padding:5px 12px;font-size:14px}
+.ph-libre{color:#106137;background:#e3f5e9}
+.ph-ocupado{color:#a02330;background:#ffeaed}
+.ph-agenda small{color:#853342}
+#ph-mi-agenda{margin-top:20px}
+#ph-mi-agenda summary{cursor:pointer;color:#0b4d77;font-weight:700;padding:10px 0}
+.ph-fechas{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lista-profesionales+.boton{display:block;margin:20px auto}
+@media(max-width:900px){.ph-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ph-filtros,.ph-fechas{grid-template-columns:1fr}}

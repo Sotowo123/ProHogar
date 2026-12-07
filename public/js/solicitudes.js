@@ -1,14 +1,72 @@
+import { presupuestos } from './presupuestos.js';
+import { avatar } from './avatares.js';
+function elemento(tipo, texto='') {
+  const nodo = document.createElement(tipo);
+  nodo.textContent = texto;
+  nodo.style.overflowWrap = 'anywhere';
+  return nodo;
+}
+
+function campo(tarjeta, texto) {
+  const label=elemento('label',texto);
+  const entrada=elemento('textarea');
+  entrada.maxLength=600;
+  entrada.rows=3;
+  entrada.style.cssText='display:block;width:100%;box-sizing:border-box;margin:8px 0';
+  label.append(entrada);
+  tarjeta.append(label);
+  return entrada;
+}
+
+function evaluar(tarjeta,s) {
+  const rol=state.usuarioActual.tipo_usuario;
+  for (const autor of ['cliente','profesional']) {
+    const nota=s['ph_'+autor+'_nota'];
+    if (nota) tarjeta.append(resenaGuardada(`Reseña escrita por el ${autor} · ${nota}/5 ★ ${s['ph_'+autor+'_texto'] || ''}`));
+  }
+  if (s['ph_'+rol+'_nota']) return;
+  const panel=elemento('details');
+  const cliente=rol==='cliente';
+  panel.append(elemento('summary',cliente?'Evaluar al profesional':'Evaluar al cliente'),
+    elemento('p',(cliente?'Tu nota y comentario serán públicos.':'Solo ustedes dos podrán ver esta evaluación.')+
+      ' Evita incluir datos personales. Una vez enviada, no podrás editarla.'));
+  const form=elemento('form');
+  const nota=elemento('select');
+  nota.required=true;
+  nota.setAttribute('aria-label','Calificación');
+  nota.add(new Option('Elige una nota',''));
+  for(let i=1;i<=5;i++) nota.add(new Option(i+' de 5 · '+'★'.repeat(i),i));
+  form.append(nota);
+  const comentario=campo(form,'Comentario opcional (hasta 600 caracteres)');
+  const enviar=elemento('button','Enviar reseña');
+  enviar.className='boton';
+  const aviso=elemento('p');
+  aviso.setAttribute('role','status');
+  form.append(enviar,aviso);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(enviar.disabled) return;
+    enviar.disabled=true;
+    const datos={nota:Number(nota.value),comentario:comentario.value.trim()};
+    try {
+      await api('/api/solicitudes/'+s.id_solicitud+'/resena',{method:'POST',body:JSON.stringify(datos)});
+      panel.replaceWith(resenaGuardada(`Tu reseña fue guardada · ${datos.nota}/5 ★ ${datos.comentario}`));
+    } catch(error) { aviso.textContent=error.message; enviar.disabled=false; }
+  };
+  panel.append(form);
+  tarjeta.append(panel);
+}
 import { state } from './state.js';
 import { $, api, mensaje } from './core.js';
 
-async function actualizarEstadoSolicitud(idSolicitud, nuevoEstado, botones) {
+async function actualizarEstadoSolicitud(idSolicitud, nuevoEstado, botones, comentario) {
   if (!state.usuarioActual || state.usuarioActual.tipo_usuario !== 'profesional') return;
   if (nuevoEstado === 'rechazada' && !window.confirm('¿Rechazar esta solicitud?')) return;
   const turnoSesion = state.sessionEpoch;
   botones.forEach((boton) => { boton.disabled = true; });
   try {
     const respuesta = await api(`/api/solicitudes/${encodeURIComponent(idSolicitud)}/estado`, {
-      method: 'PATCH', body: JSON.stringify({ estado: nuevoEstado })
+      method: 'PATCH', body: JSON.stringify({ estado: nuevoEstado, comentario })
     });
     if (turnoSesion !== state.sessionEpoch) return;
     mensaje(`Solicitud #${idSolicitud}: ${respuesta.estado}.`);
@@ -32,7 +90,7 @@ export async function cargarRegistros() {
     lista.textContent = 'Inicia sesión desde Mi cuenta para consultar tus solicitudes.';
     return;
   }
-
+  // No dejamos en pantalla datos de otra sesión mientras llega la respuesta.
   lista.textContent = 'Cargando tus solicitudes…';
   try {
     const { solicitudes } = await api('/api/solicitudes');
@@ -65,6 +123,9 @@ export async function cargarRegistros() {
       const fecha = solicitud.fecha_solicitud ? new Date(solicitud.fecha_solicitud) : null;
       const fechaTexto = fecha && !Number.isNaN(fecha.getTime()) ? fecha.toLocaleString('es-CL') : 'Sin fecha';
       meta.textContent = `${persona} · ${fechaTexto}`;
+      meta.classList.add('ph-persona');
+      meta.prepend(avatar(state.usuarioActual.tipo_usuario==='cliente'?solicitud.profesional:solicitud.cliente,
+        'registro/'+solicitud.id_solicitud+'?sesion='+state.sessionEpoch));
       const direccion = document.createElement('p');
       direccion.className = 'registro-meta';
       direccion.textContent = solicitud.direccion
@@ -74,15 +135,22 @@ export async function cargarRegistros() {
       descripcion.className = 'registro-descripcion';
       descripcion.textContent = solicitud.descripcion;
       const estado = document.createElement('span');
-      // colores por estado de solicitudes
+      // Los colores dependen del estado, usando solo los valores permitidos por MySQL.
       const estadosPermitidos = ['pendiente', 'aceptada', 'rechazada', 'finalizada'];
       const codigoEstado = String(solicitud.estado || '').toLowerCase();
       estado.className = `registro-estado ${estadosPermitidos.includes(codigoEstado) ? `estado-${codigoEstado}` : ''}`;
       estado.textContent = `Estado: ${solicitud.estado}`;
       tarjeta.append(titulo, meta, direccion, descripcion, estado);
+      if (solicitud.ph_aceptacion)
+        tarjeta.append(elemento('p','Mensaje al aceptar · '+solicitud.ph_aceptacion));
+      if (solicitud.estado==='finalizada') evaluar(tarjeta,solicitud);
+      if(solicitud.estado==='aceptada'||solicitud.ph_cotizacion)
+        presupuestos(tarjeta,solicitud);
+      let comentario;
       if (state.usuarioActual.tipo_usuario === 'profesional') {
         const acciones = [];
         if (solicitud.estado === 'pendiente') {
+          comentario=campo(tarjeta,'Mensaje para el cliente al aceptar (opcional, hasta 600 caracteres)');
           acciones.push(['aceptada', 'Aceptar solicitud'], ['rechazada', 'Rechazar solicitud']);
         } else if (solicitud.estado === 'aceptada') {
           acciones.push(['finalizada', 'Marcar como finalizada']);
@@ -97,7 +165,7 @@ export async function cargarRegistros() {
             boton.className = valor === 'rechazada' ? 'boton secundario' : 'boton';
             boton.textContent = etiqueta;
             botones.push(boton);
-            boton.addEventListener('click', () => actualizarEstadoSolicitud(solicitud.id_solicitud, valor, botones));
+            boton.addEventListener('click', () => actualizarEstadoSolicitud(solicitud.id_solicitud, valor, botones, valor==='aceptada'?comentario.value:undefined));
             fila.append(boton);
           }
           tarjeta.append(fila);
@@ -129,3 +197,5 @@ export async function cargarRegistros() {
 }
 
 
+
+function resenaGuardada(texto){const p=elemento('p',texto);p.className='ph-opinion';return p;}

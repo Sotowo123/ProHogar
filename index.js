@@ -41,9 +41,13 @@ app.use('/api', (req, res, next) => {
     const cargaFotosSolicitud = req.method === 'POST' && ruta === '/api/solicitudes';
     const cargaFotosMaterial = (req.method === 'POST' && ruta === '/api/materiales') ||
       (req.method === 'PUT' && /^\/api\/materiales\/\d+$/.test(ruta));
-    const multipartPermitido = (cargaFotosSolicitud || cargaFotosMaterial) && req.is('multipart/form-data');
+    const cargaAdjuntosProHogar = req.method === 'POST' && (
+      /^\/api\/solicitudes\/[1-9]\d*\/presupuestos$/.test(ruta) ||
+      ruta === '/api/solicitudes/avatar/mio'
+    );
+    const multipartPermitido = (cargaFotosSolicitud || cargaFotosMaterial || cargaAdjuntosProHogar) && req.is('multipart/form-data');
     if (req.get('content-type') && !req.is('application/json') && !multipartPermitido) {
-      return res.status(415).json({ error: 'Se requiere JSON, salvo al adjuntar fotografías a una solicitud o material.' });
+      return res.status(415).json({ error: 'Formato de envío no admitido para esta ruta.' });
     }
   }
   next();
